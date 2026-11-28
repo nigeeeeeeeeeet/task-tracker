@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <h2 class="h4 mb-0">{{ task.title }}</h2>
+        <span class="badge bg-secondary">{{ task.get_status_display }}</span>
+    </div>
+    <div class="card-body">
+        {% if task.description %}
+            {{ task.description|linebreaks }}
+        {% else %}
+            <p class="text-muted">Опис відсутній.</p>
+        {% endif %}
+        <ul class="list-unstyled">
+            <li><strong>Пріоритет:</strong> {{ task.get_priority_display }}</li>
+            <li><strong>Термін:</strong> {{ task.due_date|date:"d.m.Y"|default:"—" }}</li>
+            <li><strong>Автор:</strong> {{ task.author|default:"—" }}</li>
+            <li><strong>Виконавець:</strong> {{ task.assignee|default:"—" }}</li>
+            <li><strong>Створено:</strong> {{ task.created_at|date:"d.m.Y H:i" }}</li>
+            <li><strong>Оновлено:</strong> {{ task.updated_at|date:"d.m.Y H:i" }}</li>
+        </ul>
+    </div>
+</div>
+<a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary mt-3">← До списку</a>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Список завдань{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Завдання</h1>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ Створити</a>
+</div>
+
+{% if tasks %}
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Назва</th>
+            <th>Статус</th>
+            <th>Пріоритет</th>
+            <th>Термін</th>
+            <th>Автор</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for task in tasks %}
+        <tr>
+            <td><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
+            <td>{{ task.get_status_display }}</td>
+            <td>{{ task.get_priority_display }}</td>
+            <td>{{ task.due_date|date:"d.m.Y"|default:"—" }}</td>
+            <td>{{ task.author|default:"—" }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% if is_paginated %}
+<nav>
+    <ul class="pagination">
+        {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a></li>
+        {% endif %}
+        <li class="page-item disabled"><span class="page-link">{{ page_obj.number }} / {{ paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">»</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+    <p class="text-muted">Завдань поки немає.</p>
+{% endif %}
+{% endblock %}
