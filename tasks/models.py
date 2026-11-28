@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+from django.utils import timezone
 
 
 class Task(models.Model):
@@ -52,3 +53,11 @@ class Task(models.Model):
 
     def get_absolute_url(self):
         return reverse('tasks:detail', kwargs={'pk': self.pk})
+
+    @property
+    def is_overdue(self):
+        return (
+            self.due_date is not None
+            and self.status != self.Status.DONE
+            and self.due_date < timezone.localdate()
+        )

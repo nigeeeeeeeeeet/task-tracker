@@ -3,26 +3,42 @@
 {% block title %}{{ task.title }}{% endblock %}
 
 {% block content %}
-<div class="card">
-    <div class="card-header d-flex justify-content-between">
-        <h2 class="h4 mb-0">{{ task.title }}</h2>
-        <span class="badge bg-secondary">{{ task.get_status_display }}</span>
-    </div>
-    <div class="card-body">
-        {% if task.description %}
-            {{ task.description|linebreaks }}
-        {% else %}
-            <p class="text-muted">Опис відсутній.</p>
-        {% endif %}
-        <ul class="list-unstyled">
-            <li><strong>Пріоритет:</strong> {{ task.get_priority_display }}</li>
-            <li><strong>Термін:</strong> {{ task.due_date|date:"d.m.Y"|default:"—" }}</li>
-            <li><strong>Автор:</strong> {{ task.author|default:"—" }}</li>
-            <li><strong>Виконавець:</strong> {{ task.assignee|default:"—" }}</li>
-            <li><strong>Створено:</strong> {{ task.created_at|date:"d.m.Y H:i" }}</li>
-            <li><strong>Оновлено:</strong> {{ task.updated_at|date:"d.m.Y H:i" }}</li>
-        </ul>
-    </div>
+<div class="detail-grid">
+    <article class="detail-main">
+        <span class="pill status-{{ task.status }} ">{{ task.get_status_display }}</span>
+        <h1>{{ task.title }}</h1>
+        <div class="description">
+            {% if task.description %}
+                {{ task.description|linebreaks }}
+            {% else %}
+                <p class="text-muted">Опису немає.</p>
+            {% endif %}
+        </div>
+    </article>
+
+    <aside class="detail-side">
+        <dl class="meta-list">
+            <dt>Пріоритет</dt>
+            <dd><span class="prio prio-{{ task.priority }}">{{ task.get_priority_display }}</span></dd>
+
+            <dt>Термін виконання</dt>
+            <dd{% if task.is_overdue %} class="overdue"{% endif %}>
+                {% if task.due_date %}{{ task.due_date|date:"d.m.Y" }}{% if task.is_overdue %} (прострочено){% endif %}{% else %}Не вказано{% endif %}
+            </dd>
+
+            <dt>Автор</dt>
+            <dd>{{ task.author|default:"Не вказано" }}</dd>
+
+            <dt>Виконавець</dt>
+            <dd>{{ task.assignee|default:"Не призначено" }}</dd>
+
+            <dt>Створено</dt>
+            <dd>{{ task.created_at|date:"d.m.Y H:i" }}</dd>
+
+            <dt>Оновлено</dt>
+            <dd>{{ task.updated_at|date:"d.m.Y H:i" }}</dd>
+        </dl>
+    </aside>
 </div>
-<a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary mt-3">← До списку</a>
+<a href="{% url 'tasks:list' %}" class="btn btn-outline-secondary mt-4">До списку</a>
 {% endblock %}

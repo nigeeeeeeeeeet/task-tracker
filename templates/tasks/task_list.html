@@ -1,39 +1,35 @@
 {% extends 'base.html' %}
 
-{% block title %}Список завдань{% endblock %}
+{% block title %}Усі завдання{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1>Завдання</h1>
-    <a href="{% url 'tasks:create' %}" class="btn btn-primary">+ Створити</a>
+<div class="page-head">
+    <div>
+        <h1>Завдання</h1>
+        <span class="count">Усього: {{ paginator.count }}</span>
+    </div>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary">Створити завдання</a>
 </div>
 
 {% if tasks %}
-<table class="table table-hover align-middle">
-    <thead>
-        <tr>
-            <th>Назва</th>
-            <th>Статус</th>
-            <th>Пріоритет</th>
-            <th>Термін</th>
-            <th>Автор</th>
-        </tr>
-    </thead>
-    <tbody>
+<div class="task-list">
     {% for task in tasks %}
-        <tr>
-            <td><a href="{{ task.get_absolute_url }}">{{ task.title }}</a></td>
-            <td>{{ task.get_status_display }}</td>
-            <td>{{ task.get_priority_display }}</td>
-            <td>{{ task.due_date|date:"d.m.Y"|default:"—" }}</td>
-            <td>{{ task.author|default:"—" }}</td>
-        </tr>
+    <a href="{{ task.get_absolute_url }}" class="task-row priority-{{ task.priority }}{% if task.status == 'done' %} is-done{% endif %}">
+        <span>
+            <span class="task-title">{{ task.title }}</span>
+            <span class="task-sub">{{ task.author|default:"Без автора" }}</span>
+        </span>
+        <span><span class="pill status-{{ task.status }}">{{ task.get_status_display }}</span></span>
+        <span class="prio prio-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        <span class="due{% if task.is_overdue %} overdue{% endif %}">
+            {% if task.due_date %}{{ task.due_date|date:"d.m.Y" }}{% else %}Без терміну{% endif %}
+        </span>
+    </a>
     {% endfor %}
-    </tbody>
-</table>
+</div>
 
 {% if is_paginated %}
-<nav>
+<nav class="mt-4" aria-label="Сторінки">
     <ul class="pagination">
         {% if page_obj.has_previous %}
             <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a></li>
@@ -45,7 +41,11 @@
     </ul>
 </nav>
 {% endif %}
+
 {% else %}
-    <p class="text-muted">Завдань поки немає.</p>
+<div class="empty">
+    <p>Завдань поки немає. Створіть перше, щоб почати.</p>
+    <a href="{% url 'tasks:create' %}" class="btn btn-primary">Створити завдання</a>
+</div>
 {% endif %}
 {% endblock %}
